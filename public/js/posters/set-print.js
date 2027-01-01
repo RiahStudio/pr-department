@@ -243,7 +243,7 @@ function circus(ctx, S, f, k) {
     for (const [x, y] of [[50, 50], [W - 50, 50], [50, H - 50], [W - 50, H - 50]]) { g.save(); g.globalCompositeOperation = 'destination-out'; disc(g, x, y, 32, '#000'); g.restore(); star(g, x, y, 25, k.a); }
     block(g, 'POSITIVELY ONE WORKOUT ONLY', F.gothic, 110, at(82, 84, 104), W - 220, at(42, 46, 52), { color: k.b, hi: 1.6 });
     block(g, f.star, F.rye, 86, at(146, 152, 180), W - 172, at(104, 116, 146), { color: k.a, lo: 0.42, hi: 1.4 });
-    line(g, `will this ${f.weekday} raise from the floor`, F.frauncesI, at(40, 42, 48), cx, at(306, 320, 392), { color: k.b, align: 'center' });
+    line(g, `will this ${f.weekday} ${f.hasWeight ? 'raise from the floor' : 'perform'}`, F.frauncesI, at(40, 42, 48), cx, at(306, 320, 392), { color: k.b, align: 'center' });
     block(g, `${f.total} ${f.unitLong}!`, F.bungee, 86, at(334, 344, 424), W - 172, at(92, 100, 122), { color: k.b, lo: 0.42, hi: 1.3 });
     // oval portrait with ribbons of type either side
     const few = f.rest.length < 5, rx = at(262, few ? 345 : 298, few ? 390 : 350), ry = Math.round((rx * 306) / 262), ox = cx, oy = at(758, 480 + ry, 590 + ry), foot = oy + ry; g.save(); g.beginPath(); g.ellipse(ox, oy, rx, ry, 0, 0, 7); g.clip();

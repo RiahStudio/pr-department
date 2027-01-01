@@ -62,6 +62,15 @@ test('username, link and weights each come off the poster completely when switch
   assert.doesNotMatch(story(off).join(' '), /some|137|963|\b7\b|19|kilo/i);
 });
 
+test('a run with no weights and no reps counts how far it went, and one of anything is never plural', () => {
+  const day = (exercises) => facts(buildRealWorkoutSummaries([{ id: 'a', title: 'Run', start_time: '2026-09-10T10:00:00Z', end_time: '2026-09-10T10:28:00Z', exercises }], 'someone', { wholeHistory: false })[0]);
+  const run = day([{ title: 'Stretching', sets: [{ duration_seconds: 509 }] }, { title: 'Treadmill', sets: [{ distance_meters: 1770, duration_seconds: 1200 }] }]);
+  assert.deepEqual([run.total, run.unitLong, run.also, run.main.name], ['1.8', 'KM', '2 SETS', 'Treadmill']);
+  assert.match(story(run)[0], /walked past every weight/);
+  const one = day([{ title: 'Pull Up', sets: [{ reps: 1 }] }]);
+  assert.deepEqual([one.total, one.unitLong, one.also], ['1', 'REP', '1 SET']);
+});
+
 test('a missing private workout file falls back to the sample log', () => {
   assert.equal(loadOwnerWorkouts('no-such-file.json'), null);
 });
@@ -183,7 +192,7 @@ test('End-to-end: Hevy OAuth, real workout load, CSRF guard, and raw binary POST
   const app = createReceiptServer({
     host: '127.0.0.1',
     port: 0,
-    ownerFile: '',
+    ownerFile: '', publicBaseUrl: '', hevyRedirectUri: '',
     hevyClientId: 'cid',
     hevyClientSecret: 'sec',
     hevyApiBaseUrl: mock.url,
@@ -256,7 +265,7 @@ test('End-to-end: Hevy OAuth, real workout load, CSRF guard, and raw binary POST
 });
 
 async function signedIn(mock) {
-  const app = createReceiptServer({ host: '127.0.0.1', port: 0, ownerFile: '', hevyClientId: 'cid', hevyClientSecret: 'sec', hevyApiBaseUrl: mock.url, hevyOAuthBaseUrl: mock.url, sessionSecret: 'test-secret-signed-in-12345' });
+  const app = createReceiptServer({ host: '127.0.0.1', port: 0, ownerFile: '', publicBaseUrl: '', hevyRedirectUri: '', hevyClientId: 'cid', hevyClientSecret: 'sec', hevyApiBaseUrl: mock.url, hevyOAuthBaseUrl: mock.url, sessionSecret: 'test-secret-signed-in-12345' });
   const { url: base } = await app.start();
   const start = await fetch(`${base}/auth/hevy/start`, { redirect: 'manual' });
   const headers = { Cookie: start.headers.get('set-cookie').split(';')[0], 'X-HevyReceipt-Req': '1' };

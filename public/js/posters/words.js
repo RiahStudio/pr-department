@@ -47,6 +47,7 @@ export function facts(wk, units = 'kg', { name: named = true, as = '', link = ''
       detail: w && ex.bestReps && amounts ? `${w} ${U} × ${ex.bestReps}` : mins ? `${mins} MIN` : km || (ex.bestReps && amounts ? `${ex.setsCount} × ${ex.bestReps}` : count(ex.setsCount, 'SET')),
       cardio: !w && !ex.bestReps && Boolean(mins || km),
       mins,
+      metres: ex.distanceMeters || 0,
       pr: Boolean(ex.pr),
     };
   });
@@ -54,10 +55,14 @@ export function facts(wk, units = 'kg', { name: named = true, as = '', link = ''
   const byWeight = amounts && wk.volumeKg > 0;
   (wk.exercises || []).forEach((ex, i) => { lifts[i].share = byWeight ? (ex.volumeKg || 0) / wk.volumeKg : (ex.setsCount || 0) / Math.max(1, wk.totalSets || 1); });
   const topName = wk.topLift ? shortName(wk.topLift.name) : null;
-  const main = (topName && lifts.find((l) => l.name === topName)) || lifts.find((l) => l.weight) || lifts.find((l) => !l.cardio) || lifts[0] || { name: 'Workout', load: '', detail: '', sets: 0 };
+  const main = (topName && lifts.find((l) => l.name === topName)) || lifts.find((l) => l.weight) || lifts.find((l) => !l.cardio) || [...lifts].sort((a, b) => b.metres - a.metres || b.mins - a.mins)[0] || { name: 'Workout', load: '', detail: '', sets: 0 };
   const top = wk.topLift && amounts ? { name: topName, weight: num(wk.topLift.weightKg, units), reps: wk.topLift.reps } : null;
   const total = Math.round((wk.volumeKg || 0) * (lb ? LB : 1));
   const hasWeight = total > 0 && amounts, reps = amounts ? wk.totalReps || 0 : 0;
+  // a run has no weights and no reps, so the poster counts how far it went
+  const metres = wk.volumeKg || wk.totalReps ? 0 : lifts.reduce((n, l) => n + l.metres, 0), moving = metres >= 50;
+  const far = (metres / (lb ? 1609.34 : 1000)).toFixed(1), s = (n, word) => (n === 1 ? word : `${word}S`);
+  const [amount, unit, long] = hasWeight ? [total.toLocaleString('en-US'), U, lb ? 'POUNDS' : 'KILOS'] : moving ? [far, lb ? 'MI' : 'KM', lb ? 'MILES' : 'KM'] : reps ? [reps.toLocaleString('en-US'), s(reps, 'REP'), s(reps, 'REP')] : [String(wk.totalSets || 0), s(wk.totalSets, 'SET'), s(wk.totalSets, 'SET')];
   const typed = String(as || '').replace(/\s+/g, ' ').trim(), own = Boolean(typed) && !typed.startsWith('@');
   const raw = typed.replace(/^@+/, '') || String(wk.handle || 'lifter');
   const spoken = (own ? typed : raw.replace(/[\s._-]+/g, ' ').trim()) || 'lifter';
@@ -79,13 +84,14 @@ export function facts(wk, units = 'kg', { name: named = true, as = '', link = ''
     top,
     rest: lifts.filter((l) => l !== main),
     hasWeight,
-    total: hasWeight ? total.toLocaleString('en-US') : String(reps || wk.totalSets || 0),
-    unit: hasWeight ? U : reps ? 'REPS' : 'SETS',
-    unitLong: hasWeight ? (lb ? 'POUNDS' : 'KILOS') : reps ? 'REPS' : 'SETS',
-    unitWord: hasWeight ? (lb ? 'pounds' : 'kilograms') : reps ? 'reps' : 'sets',
+    moving,
+    total: amount,
+    unit,
+    unitLong: long,
+    unitWord: hasWeight ? (lb ? 'pounds' : 'kilograms') : long.toLowerCase(),
     sets: wk.totalSets || 0,
     // what to print beside the total, so a poster without weights never says its sets twice
-    also: hasWeight || reps ? count(wk.totalSets || 0, 'SET') : count(lifts.length, 'LIFT'),
+    also: hasWeight || reps || moving ? count(wk.totalSets || 0, 'SET') : count(lifts.length, 'LIFT'),
     reps,
     mins: wk.durationMin || 0,
     time: String(wk.duration || '').toUpperCase(),
@@ -106,7 +112,8 @@ export function facts(wk, units = 'kg', { name: named = true, as = '', link = ''
 export function story(f) {
   const out = [];
   const n = f.lifts.length;
-  const did = f.hasWeight ? `picked up ${f.total} ${f.unitWord} in ${f.sets} sets, and set every bit of it back down` : `did ${f.sets} sets, and left`;
+  const sets = `${f.sets} ${f.sets === 1 ? 'set' : 'sets'}`;
+  const did = f.hasWeight ? `picked up ${f.total} ${f.unitWord} in ${sets}, and set every bit of it back down` : f.moving ? 'walked past every weight in the building, and left' : `did ${sets}, and left`;
   out.push(`${f.named ? f.whoSaid : 'A local lifter'} walked into the gym at ${f.clock} on ${f.weekday}, ${did}. The whole thing took ${f.mins} minutes.`);
   if (f.top) out.push(`The heaviest was the ${f.top.name.toLowerCase()}, where ${f.top.weight} ${f.unit.toLowerCase()} went up ${f.top.reps === 1 ? 'once' : `${f.top.reps} times`}.`);
   const openers = ['First came the', 'Next was the', 'Then the', 'After that, the', 'Then came the', 'Next up, the', 'Later, the', 'Then the', 'Near the end, the'];
