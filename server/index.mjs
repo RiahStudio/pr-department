@@ -106,7 +106,17 @@ function decodeImageDataUrl(dataUrl) {
     err.status = 400;
     throw err;
   }
-  return { mimeType: m[1], buffer };
+  const mimeType = m[1];
+  const validMagic =
+    (mimeType === 'image/jpeg' && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) ||
+    (mimeType === 'image/png' && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) ||
+    (mimeType === 'image/webp' && buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP');
+  if (!validMagic) {
+    const err = new Error('Image bytes do not match the declared format.');
+    err.status = 400;
+    throw err;
+  }
+  return { mimeType, buffer };
 }
 
 export function createReceiptServer(overrides = {}) {
@@ -129,9 +139,11 @@ export function createReceiptServer(overrides = {}) {
   // Everything about a signed-in lifter lives here, in memory only: gone on sign-out, a day after the last visit, or on restart.
   const sessions = new Map();
   const SESSION_TTL = 24 * 60 * 60 * 1000;
-  setInterval(() => {
-    for (const [sid, s] of sessions) if (Date.now() - s.lastSeen >= SESSION_TTL) sessions.delete(sid);
-  }, 60 * 60 * 1000).unref();
+  const MAX_SESSIONS = 2000;
+  function sweepSessions(now = Date.now()) {
+    for (const [sid, s] of sessions) if (now - s.lastSeen >= SESSION_TTL) sessions.delete(sid);
+  }
+  setInterval(() => sweepSessions(), 5 * 60 * 1000).unref();
 
   // Hevy allows 1,000 requests per 5 minutes for the whole server. Past 600, new sign-ins read only their newest workouts.
   const calls = { since: 0, count: 0 };
@@ -156,16 +168,27 @@ export function createReceiptServer(overrides = {}) {
     return sid;
   }
 
+  let sampleCache = null;
+  function getSamplePayload() {
+    const dayKey = new Date().toISOString().slice(0, 10);
+    const hasOwner = Boolean(config.ownerFile && fs.existsSync(config.ownerFile));
+    if (!hasOwner && sampleCache && sampleCache.dayKey === dayKey) return sampleCache;
+    // On the studio's own PC the preview opens on the owner's real log. That file never ships.
+    const own = hasOwner ? loadOwnerWorkouts(config.ownerFile) : null;
+    const username = own?.username || 'iron_lifter';
+    const workouts = own
+      ? buildRealWorkoutSummaries(own.workouts, username, { wholeHistory: false })
+      : buildRealWorkoutSummaries(createSampleHevyWorkouts(), username);
+    const payload = { dayKey, user: { username, profilePic: null }, workouts };
+    if (!own) sampleCache = payload;
+    return payload;
+  }
+
   function setSampleMode(session) {
     session.mode = 'sample';
     session.auth = null;
-    // On the studio's own PC the preview opens on the owner's real log. That file never ships.
-    const own = config.ownerFile ? loadOwnerWorkouts(config.ownerFile) : null;
-    const username = own?.username || 'iron_lifter';
-    session.user = { username, profilePic: null };
-    session.workouts = own
-      ? buildRealWorkoutSummaries(own.workouts, username, { wholeHistory: false })
-      : buildRealWorkoutSummaries(createSampleHevyWorkouts(), username);
+    session.user = null;
+    session.workouts = null;
   }
 
   function getOrCreateSession(req, res) {
@@ -181,6 +204,17 @@ export function createReceiptServer(overrides = {}) {
       sessions.delete(sid);
     }
 
+    if (sessions.size >= MAX_SESSIONS) {
+      sweepSessions(now);
+      if (sessions.size >= MAX_SESSIONS) {
+        let evictKey = null;
+        for (const [k, s] of sessions) {
+          if (s.mode === 'sample') { evictKey = k; break; }
+        }
+        sessions.delete(evictKey ?? sessions.keys().next().value);
+      }
+    }
+
     const newSid = crypto.randomBytes(18).toString('base64url');
     const session = {
       id: newSid,
@@ -188,10 +222,9 @@ export function createReceiptServer(overrides = {}) {
       mode: 'sample',
       auth: null,
       user: null,
-      workouts: [],
+      workouts: null,
       oauthState: null,
     };
-    setSampleMode(session);
     sessions.set(newSid, session);
 
     const isHttps =
@@ -248,14 +281,17 @@ export function createReceiptServer(overrides = {}) {
   }
 
   function safeSessionView(session) {
+    const sample = session.mode === 'oauth' ? null : getSamplePayload();
+    const user = sample ? sample.user : session.user;
+    const workouts = sample ? sample.workouts : (session.workouts || []);
     return {
       mode: session.mode,
       connected: session.mode === 'oauth',
       oauthConfigured: Boolean(config.hevyClientId && config.hevyClientSecret),
-      user: session.user
-        ? { username: session.user.username, profilePic: session.user.profilePic || null }
+      user: user
+        ? { username: user.username, profilePic: user.profilePic || null }
         : null,
-      workouts: (session.workouts || []).slice(0, 15),
+      workouts: workouts.slice(0, 15),
     };
   }
 
@@ -320,6 +356,10 @@ export function createReceiptServer(overrides = {}) {
       'Referrer-Policy': 'same-origin',
       'Cache-Control': ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
     });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(filePath).pipe(res);
   }
 
@@ -404,15 +444,21 @@ export function createReceiptServer(overrides = {}) {
     }
 
     if (pathname.startsWith('/api/')) {
-      const session = getOrCreateSession(req, res);
-
-      if (req.method === 'GET' && pathname === '/api/session') {
-        return sendJson(res, 200, safeSessionView(session));
-      }
+      const postImgMatch = pathname.match(/^\/api\/workouts\/([^/]+)\/post-image$/);
+      const isKnownApi =
+        (req.method === 'GET' && pathname === '/api/session') ||
+        (req.method === 'POST' && (pathname === '/api/workouts/refresh' || pathname === '/api/disconnect' || Boolean(postImgMatch)));
+      if (!isKnownApi) return sendJson(res, 404, { error: 'Unknown API route.' });
 
       if (req.method === 'POST' || req.method === 'DELETE') {
         const csrfErr = checkCsrf(req);
         if (csrfErr) return sendJson(res, 403, { error: csrfErr });
+      }
+
+      const session = getOrCreateSession(req, res);
+
+      if (req.method === 'GET' && pathname === '/api/session') {
+        return sendJson(res, 200, safeSessionView(session));
       }
 
       if (req.method === 'POST' && pathname === '/api/workouts/refresh') {
@@ -430,9 +476,10 @@ export function createReceiptServer(overrides = {}) {
       }
 
       // Direct upload to Hevy workout (`POST /v1/workouts/{workoutId}/images`)
-      const postImgMatch = pathname.match(/^\/api\/workouts\/([^/]+)\/post-image$/);
       if (req.method === 'POST' && postImgMatch) {
-        const workout = session.auth && session.workouts.find((w) => w.id === decodeURIComponent(postImgMatch[1]));
+        let workoutId;
+        try { workoutId = decodeURIComponent(postImgMatch[1]); } catch { return sendJson(res, 400, { error: 'Invalid workout ID.' }); }
+        const workout = session.auth && (session.workouts || []).find((w) => w.id === workoutId);
         if (!workout) return sendJson(res, 401, { error: 'Sign in with Hevy first.', session: safeSessionView(session) });
         const { mimeType, buffer } = decodeImageDataUrl((await readJsonBody(req)).imageDataUrl);
         try {
@@ -443,8 +490,6 @@ export function createReceiptServer(overrides = {}) {
           return sendHevyError(res, session, err);
         }
       }
-
-      return sendJson(res, 404, { error: 'Unknown API route.' });
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {

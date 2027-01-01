@@ -258,10 +258,40 @@ test('End-to-end: Hevy OAuth, real workout load, CSRF guard, and raw binary POST
     const out = await (await fetch(`${base}/api/disconnect`, { method: 'POST', headers: { Cookie: cookie, 'X-HevyReceipt-Req': '1' } })).json();
     assert.equal(out.connected, false);
     assert.notEqual(out.user.username, 'real_hevy_user');
+
+    // Unknown API routes return 404 without creating a session cookie, HEAD / works cleanly, and forged image bytes are rejected
+    const miss = await fetch(`${base}/api/does-not-exist`);
+    assert.equal(miss.status, 404);
+    assert.equal(miss.headers.get('set-cookie'), null);
+    const head = await fetch(`${base}/`, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
   } finally {
     await app.stop();
     await mock.close();
   }
+});
+
+test('upload rejects bytes that do not match the declared image format', async () => {
+  const mock = await startMockHevy(), { app, call } = await signedIn(mock);
+  try {
+    const sess = await (await call('GET', '/api/session')).json();
+    const wid = sess.workouts[0].id;
+    const bogus = Buffer.alloc(240, 0x41).toString('base64');
+    const appAddr = app.server.address();
+    const base = `http://127.0.0.1:${appAddr.port}`;
+    const start = await fetch(`${base}/auth/hevy/start`, { redirect: 'manual' });
+    const cookie = start.headers.get('set-cookie').split(';')[0];
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    await fetch(`${base}/auth/hevy/callback?code=ok_code&state=${state}`, { headers: { Cookie: cookie }, redirect: 'manual' });
+    const bad = await fetch(`${base}/api/workouts/${encodeURIComponent(wid)}/post-image`, {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json', 'X-HevyReceipt-Req': '1' },
+      body: JSON.stringify({ imageDataUrl: `data:image/jpeg;base64,${bogus}` }),
+    });
+    assert.equal(bad.status, 400);
+    assert.equal(mock.uploads.length, 0);
+  } finally { await app.stop(); await mock.close(); }
 });
 
 async function signedIn(mock) {

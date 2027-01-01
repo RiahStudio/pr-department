@@ -51,6 +51,7 @@ export async function exchangeHevyAuthCode({
       Accept: 'application/json',
     },
     body: body.toString(),
+    signal: AbortSignal.timeout(15_000),
   });
   const text = await res.text();
   let json = null;
@@ -86,6 +87,7 @@ export async function refreshHevyToken({
       Accept: 'application/json',
     },
     body: body.toString(),
+    signal: AbortSignal.timeout(15_000),
   });
   const text = await res.text();
   let json = null;
@@ -104,11 +106,16 @@ export async function refreshHevyToken({
 export function createHevyClient({ accessToken, apiBaseUrl = DEFAULT_HEVY_API_BASE, onRequest = () => {} } = {}) {
   if (!accessToken) throw new Error('Hevy client requires an OAuth accessToken.');
 
-  async function send(method, pathname, { query = {}, headers = {}, body } = {}) {
+  async function send(method, pathname, { query = {}, headers = {}, body, timeoutMs = 15_000 } = {}) {
     const url = new URL(pathname, apiBaseUrl);
     for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
     onRequest();
-    const res = await fetch(url, { method, headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json', ...headers }, body });
+    const res = await fetch(url, {
+      method,
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json', ...headers },
+      body,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     const text = await res.text();
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
@@ -145,7 +152,7 @@ export function createHevyClient({ accessToken, apiBaseUrl = DEFAULT_HEVY_API_BA
      * with `Content-Type: image/jpeg` | `image/png` | `image/webp` (max 10 MB, max 3 media items/workout).
      */
     uploadWorkoutImage(workoutId, imageBuffer, mimeType = 'image/jpeg') {
-      return send('POST', `/v1/workouts/${encodeURIComponent(workoutId)}/images`, { headers: { 'Content-Type': mimeType }, body: imageBuffer });
+      return send('POST', `/v1/workouts/${encodeURIComponent(workoutId)}/images`, { headers: { 'Content-Type': mimeType }, body: imageBuffer, timeoutMs: 30_000 });
     },
   };
 }

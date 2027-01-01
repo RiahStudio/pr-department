@@ -29,6 +29,7 @@ const state = {
   subject: null,
   cut: true,
   photo: 0, // goes up with every new photo, so old prints are never shown
+  rev: 0, // goes up on workout refresh/sign-out, so edited workouts never serve stale prints
   own: false,
   file: null, // the lifter's photo as it came in, kept so signing in doesn't lose it
   busy: null, // the photo being cut out right now
@@ -54,7 +55,7 @@ const site = () => SITES.find((s) => s.id === state.site);
 const username = () => workout()?.handle || state.session?.user?.username || '';
 const profile = () => `hevy.com/user/${username()}`;
 const showing = () => ({ name: state.show.name, as: state.show.name ? state.name : '', link: state.show.link ? state.link || profile() : '', amounts: state.show.amounts });
-const keyOf = (l, k = ink(l)) => [l.id, k.id, workout()?.id, state.units, site().shape, state.photo, state.cut, ...Object.values(showing())].join('|');
+const keyOf = (l, k = ink(l)) => [l.id, k.id, workout()?.id, state.rev, state.units, site().shape, state.photo, state.cut, ...Object.values(showing())].join('|');
 
 let dealt = null; // the next shuffle, picked early so it can be printed before anyone taps
 function deal() {
@@ -120,11 +121,18 @@ function showPoster({ enter = false } = {}) {
   img.className = 'hr-card-img';
   img.alt = `${l.name}, ${ink(l).name}`;
   img.draggable = false;
+  const empty = Boolean(state.session) && !workout();
   if (state.busy) { img.src = state.busy; card.classList.add('is-cutting'); }
   else if (done) img.src = done.url;
-  else { img.src = thumbs.get(l.id)?.url || `/thumbs/${l.id}.jpg`; card.classList.add('is-printing'); }
+  else { img.src = thumbs.get(l.id)?.url || `/thumbs/${l.id}.jpg`; card.classList.add(empty ? 'is-empty' : 'is-printing'); }
   card.append(img);
-  if (state.busy) { const p = document.createElement('p'); p.className = 'hr-card-note'; p.setAttribute('role', 'status'); p.textContent = 'Cutting you out'; card.append(p); }
+  if (state.busy || empty) {
+    const p = document.createElement('p');
+    p.className = 'hr-card-note';
+    p.setAttribute('role', 'status');
+    p.textContent = state.busy ? 'Cutting you out' : 'No workouts in Hevy yet. Log one and refresh.';
+    card.append(p);
+  }
   stage.replaceChildren(card);
   showPeeks();
   detach = state.busy ? null : attachSwipeDrag(card, { onSwipe: (dir) => setTimeout(() => step(dir === 'next' ? 1 : -1), 130) });
@@ -237,7 +245,7 @@ async function api(method, url, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && data.session) { state.session = data.session; state.workout = 0; showAccount(); refresh(); }
+  if (res.status === 401 && data.session) { state.session = data.session; state.workout = 0; state.rev += 1; failed.clear(); showAccount(); refresh(); }
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
 }
@@ -291,6 +299,7 @@ function save(p) {
 }
 let sending = null;
 async function share() {
+  if (state.session && !workout()) { toast('No workouts in Hevy yet. Log one and refresh.'); return; }
   const p = await currentPrint();
   sending = { files: [new File([p.blob], fileName(), { type: 'image/jpeg' })] };
   const phone = matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.(sending));
@@ -306,11 +315,12 @@ function say(el, msg, kind = '') { el.hidden = false; el.className = `hr-status 
 async function postToHevy() {
   const btn = $('share-post-hevy'), status = $('share-status'), w = workout();
   if (btn.textContent === 'Done') { $('share-dialog').close(); return; }
-  if (!state.session.connected) {
-    if (state.session.oauthConfigured) signIn();
+  if (!state.session?.connected) {
+    if (state.session?.oauthConfigured) signIn();
     else say(status, "Hevy sign-in isn't switched on yet. Copy or save it for now.");
     return;
   }
+  if (!w) { say(status, 'No workouts in Hevy yet. Log one and refresh.', 'is-err'); return; }
   btn.disabled = true; btn.textContent = 'Posting';
   try {
     const { blob } = await currentPrint();
@@ -430,13 +440,13 @@ function wire() {
   });
   $('refresh-workouts-btn').addEventListener('click', async (e) => {
     e.target.disabled = true;
-    try { state.session = await api('POST', '/api/workouts/refresh'); state.workout = 0; $('account-dialog').close(); showAccount(); refresh(); }
+    try { state.session = await api('POST', '/api/workouts/refresh'); state.workout = 0; state.rev += 1; failed.clear(); $('account-dialog').close(); showAccount(); refresh(); }
     catch (err) { toast(err.message || "Hevy didn't answer. Try again."); }
     e.target.disabled = false;
   });
   $('disconnect-btn').addEventListener('click', async () => {
     state.session = await api('POST', '/api/disconnect');
-    state.workout = 0; $('account-dialog').close(); showAccount(); refresh();
+    state.workout = 0; state.rev += 1; failed.clear(); $('account-dialog').close(); showAccount(); refresh();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { for (const x of ['posters-dialog', 'colors-dialog']) if ($(x).open) $(x).close(); }

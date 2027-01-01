@@ -312,6 +312,9 @@ button {
   object-position: 50% 15%;
   filter: brightness(0.62);
 }
+.is-empty .hr-card-img {
+  filter: brightness(0.42);
+}
 .is-printing::after,
 .is-cutting::after {
   content: "";
