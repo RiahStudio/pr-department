@@ -190,15 +190,16 @@ function wrapped(ctx, S, f, k) {
 
   // a story puts who and when first, where the phone's own buttons can't cover them
   const tall = H > 1700, x1 = 56, x2 = 640, y = zone + at(62, 66, 172), body = at(38, 42, 44), label = at(32, 34, 36);
-  line(ctx, 'Top lifts', F.sansM, label, x1, y, { color: k.soft });
-  const all = [...f.lifts].filter((l) => !l.cardio).sort((a, b) => (b.weight || 0) - (a.weight || 0)), list = all.slice(0, at(5, f.link ? 5 : 6, 8));
+  const lifted = f.lifts.filter((l) => !l.cardio);
+  line(ctx, lifted.length ? 'Top lifts' : 'Top moves', F.sansM, label, x1, y, { color: k.soft });
+  const all = [...(lifted.length ? lifted : f.lifts)].sort((a, b) => (b.weight || 0) - (a.weight || 0)), list = all.slice(0, at(5, f.link ? 5 : 6, 8));
   const step = at(58, 66, Math.min(82, 516 / list.length));
   list.forEach((l, i) => {
     const by = y + at(62, 68, 72) + i * step;
     line(ctx, String(i + 1), F.sans, body, x1, by, { color: k.pop });
     line(ctx, l.name, F.sans, body, x1 + at(42, 46, 48), by, { color: '#ffffff', max: 500 });
   });
-  line(ctx, 'Minutes lifted', F.sansM, label, x2, y, { color: k.soft });
+  line(ctx, lifted.length ? 'Minutes lifted' : 'Minutes', F.sansM, label, x2, y, { color: k.soft });
   block(ctx, String(f.mins), F.black, x2, y + at(28, 32, 38), 384, at(94, 124, 160), { color: k.pop, align: 'left', hi: 1.15 });
   line(ctx, f.hasWeight ? 'Total weight' : 'Total', F.sansM, label, x2, y + at(188, 232, 296), { color: k.soft });
   block(ctx, `${f.total} ${f.unit.toLowerCase()}`, F.black, x2, y + at(214, 262, 330), 384, at(62, 72, 84), { color: '#ffffff', align: 'left', lo: at(0.72, 0.66, 0.6), hi: 1.1 });
