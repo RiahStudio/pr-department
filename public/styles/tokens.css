@@ -1,0 +1,165 @@
+/* PR Department · Locked OKLCH Design Tokens (Light + Hevy Dark) */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+}
+
+/* Poster type, used only on the posters */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 400; font-display: swap; src: url("../fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("../fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url("../fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; font-display: swap; src: url("../fonts/space-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 700; font-display: swap; src: url("../fonts/space-mono-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bebas Neue"; font-weight: 400; font-display: swap; src: url("../fonts/bebas-neue-400.woff2") format("woff2"); }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("../fonts/anton-400.woff2") format("woff2"); }
+@font-face { font-family: "Rye"; font-weight: 400; font-display: swap; src: url("../fonts/rye-400.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: swap; src: url("../fonts/caveat-700.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 900; font-display: swap; src: url("../fonts/playfair-900.woff2") format("woff2"); }
+@font-face { font-family: "League Gothic"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/league-gothic.woff2") format("woff2"); }
+@font-face { font-family: "Archivo Black"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/archivo-black.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/big-shoulders-900.woff2") format("woff2"); }
+@font-face { font-family: "Bungee"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/bungee.woff2") format("woff2"); }
+@font-face { font-family: "Lilita One"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/lilita-one.ttf") format("truetype"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/cinzel-900.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/fraunces-900.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 900; font-display: swap; src: url("../fonts/fraunces-900-italic.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/eb-garamond-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/eb-garamond-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/pixelify-sans-latin-400-700.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals — cool-tinted toward Hevy Blue anchor (hue 252, chroma >= 0.005) */
+  --color-paper: oklch(97.4% 0.006 252);
+  --color-surface: oklch(99.6% 0.003 252);
+  --color-surface-2: oklch(94.6% 0.008 252);
+  --color-surface-hover: oklch(92.4% 0.010 252);
+  --color-ink: oklch(18.5% 0.016 254);
+  --color-body: oklch(36.0% 0.014 254);
+  --color-muted: oklch(49.5% 0.012 252);
+  --color-rule: oklch(89.5% 0.010 252);
+  --color-rule-strong: oklch(82.5% 0.012 252);
+
+  /* Single Brand Accent — Hevy Blue tuned to WCAG AA >= 4.7:1 with --color-accent-ink */
+  --color-accent: oklch(52.5% 0.195 253);
+  --color-accent-hover: oklch(47.5% 0.195 253);
+  --color-accent-soft: oklch(94.5% 0.028 252);
+  --color-accent-ink: oklch(99.2% 0.003 252);
+  --color-focus: oklch(56.0% 0.205 253);
+
+  /* Semantic Status (paired with icons/copy, never color-only) */
+  --color-ok: oklch(47.0% 0.145 152);
+  --color-ok-soft: oklch(94.5% 0.032 152);
+  --color-err: oklch(50.5% 0.185 25);
+  --color-err-soft: oklch(95.0% 0.028 25);
+
+  /* Canvas Backdrop & Overlays */
+  --color-poster-bg: oklch(14.5% 0.012 252);
+  --color-scrim: oklch(16.0% 0.018 252 / 0.44);
+  --color-stamp-bg: oklch(14.0% 0.015 252 / 0.86);
+  --color-stamp-yes: oklch(76.0% 0.155 154);
+  --color-stamp-no: oklch(72.0% 0.165 24);
+  --color-selection-bg: oklch(88.0% 0.065 252);
+
+  /* Elevation — Whisper shadow only (never paired with borders on cards) */
+  --shadow-poster: 0 12px 32px oklch(20% 0.025 252 / 0.11), 0 2px 6px oklch(20% 0.020 252 / 0.05);
+  --shadow-sheet: 0 20px 48px oklch(16% 0.025 252 / 0.18);
+
+  /* Typography — single clean family for product UI, mono strictly for numeric counters */
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Space Mono", ui-monospace, Consolas, monospace;
+  --weight-body: 400;
+
+  /* 4pt Spacing Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 360ms;
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: oklch(14.5% 0.012 252);
+  --color-surface: oklch(18.5% 0.014 252);
+  --color-surface-2: oklch(22.5% 0.015 252);
+  --color-surface-hover: oklch(26.5% 0.016 252);
+  --color-ink: oklch(95.0% 0.006 252);
+  --color-body: oklch(80.0% 0.008 252);
+  --color-muted: oklch(67.0% 0.010 252);
+  --color-rule: oklch(27.5% 0.014 252);
+  --color-rule-strong: oklch(34.0% 0.016 252);
+
+  --color-accent: oklch(54.5% 0.185 253);
+  --color-accent-hover: oklch(59.5% 0.185 253);
+  --color-accent-soft: oklch(26.0% 0.045 253);
+  --color-accent-ink: oklch(99.2% 0.003 252);
+  --color-focus: oklch(68.0% 0.185 253);
+
+  --color-ok: oklch(72.0% 0.150 152);
+  --color-ok-soft: oklch(24.0% 0.042 152);
+  --color-err: oklch(70.0% 0.165 25);
+  --color-err-soft: oklch(25.0% 0.045 25);
+
+  --color-poster-bg: oklch(11.0% 0.010 252);
+  --color-scrim: oklch(8.0% 0.012 252 / 0.68);
+  --color-selection-bg: oklch(34.0% 0.085 253);
+
+  --shadow-poster: 0 0 0 1px var(--color-rule);
+  --shadow-sheet: 0 24px 56px oklch(6% 0.015 252 / 0.55);
+  --weight-body: 400;
+}

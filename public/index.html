@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR Department</title>
+<meta name="description" content="Your Hevy workout on a fight bill, a cereal box, a boarding pass or a banknote, with you on it.">
+<meta name="theme-color" content="#f5f7fa">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles/hevy.css">
+</head>
+<body>
+<div class="hr-shell">
+  <header class="hr-header">
+    <div class="hr-header-inner">
+      <div class="hr-brand">
+        <svg class="hr-logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1780EA"/>
+          <g transform="rotate(-7 32 32)">
+            <rect x="16" y="9" width="32" height="46" rx="3" fill="#ffffff"/>
+            <path d="M22.5 36V18.5h4a4.7 4.7 0 0 1 0 9.4h-4M35 36V18.5h4a4.7 4.7 0 0 1 0 9.4h-4M38.6 28l4 8" fill="none" stroke="#111827" stroke-width="4.4" stroke-linejoin="round"/>
+            <path d="M22 44h20v4H22z" fill="#1780EA"/>
+          </g>
+        </svg>
+        <div class="hr-brand-text">
+          <span class="hr-brand-name">PR Department</span>
+          <label class="hr-pick hr-pick--workout"><span id="workout-label"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="workout-select" aria-label="Workout"></select></label>
+        </div>
+      </div>
+      <div class="hr-header-right">
+        <label class="hr-pick hr-pick--site"><span id="site-label"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="site-select" aria-label="Made for"></select></label>
+        <button type="button" class="hr-quiet-btn" id="header-account-btn">
+          <span class="hr-dot-live" id="header-live-dot" hidden></span>
+          <span id="header-account-label">Sign in</span>
+        </button>
+        <button type="button" class="hr-icon-btn" id="tune-btn" aria-label="Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.6a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.6a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hr-studio" id="studio">
+    <div class="hr-stage-wrap" id="stage-wrap">
+      <button type="button" class="hr-peek hr-peek--prev" id="btn-prev" aria-label="Previous poster"><img alt="" draggable="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="hr-stage" id="card-stage"></div>
+      <button type="button" class="hr-peek hr-peek--next" id="btn-next" aria-label="Next poster"><img alt="" draggable="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+
+    <nav class="hr-bar" id="bar" aria-label="Your poster">
+      <label class="hr-tab" id="photo-btn" for="photo-input"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span></label>
+      <input class="hr-file" id="photo-input" type="file" accept="image/*">
+      <button type="button" class="hr-tab" id="posters-btn" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.6"/></svg><span>Posters</span></button>
+      <button type="button" class="hr-tab" id="colors-btn" aria-haspopup="dialog"><i class="hr-dot" id="color-dot"></i><span>Colors</span></button>
+      <button type="button" class="hr-tab" id="remix-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Shuffle</span></button>
+      <button type="button" class="hr-tab" id="fav-btn" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7z"/></svg><span>Heart</span></button>
+      <button type="button" class="hr-tab" id="btn-share"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button>
+    </nav>
+  </main>
+</div>
+
+<dialog class="hr-dialog hr-sheet" id="posters-dialog" aria-labelledby="posters-title">
+  <div class="hr-dialog-head">
+    <h2 class="hr-dialog-title" id="posters-title">Posters <small id="poster-name"></small></h2>
+    <button type="button" class="hr-icon-btn" data-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="hr-poster-grid" id="poster-grid"></div>
+</dialog>
+
+<dialog class="hr-dialog hr-sheet hr-sheet--clear" id="colors-dialog" aria-labelledby="colors-title">
+  <div class="hr-dialog-head">
+    <h2 class="hr-dialog-title" id="colors-title">Colors <small id="color-name"></small></h2>
+    <button type="button" class="hr-icon-btn" data-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="hr-color-grid" id="color-grid"></div>
+</dialog>
+
+<dialog class="hr-dialog" id="tune-dialog" aria-labelledby="tune-title">
+  <div class="hr-dialog-head">
+    <h2 class="hr-dialog-title" id="tune-title">Settings</h2>
+    <button type="button" class="hr-icon-btn" data-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="hr-tune-stack">
+    <div class="hr-switches" role="group" aria-label="On the poster">
+      <button type="button" class="hr-switch" role="switch" data-show="name" aria-checked="false">Name<i></i></button>
+      <input class="hr-input" id="name-input" type="text" aria-label="Your name" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="30">
+      <button type="button" class="hr-switch" role="switch" data-show="link" aria-checked="false">Link<i></i></button>
+      <input class="hr-input" id="link-input" type="text" aria-label="Your link" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="60">
+      <button type="button" class="hr-switch" role="switch" data-show="amounts" aria-checked="false">Weights<i></i></button>
+    </div>
+    <div class="hr-tune-group">
+      <span class="hr-tune-label">Photo</span>
+      <div class="hr-seg-group" role="group" aria-label="Photo">
+        <button type="button" class="hr-seg" data-cut="on" aria-pressed="true">Just me</button>
+        <button type="button" class="hr-seg" data-cut="off" aria-pressed="false">Whole photo</button>
+      </div>
+    </div>
+    <div class="hr-tune-group">
+      <span class="hr-tune-label">Units</span>
+      <div class="hr-seg-group" role="group" aria-label="Units">
+        <button type="button" class="hr-seg" data-units="kg" aria-pressed="true">kg</button>
+        <button type="button" class="hr-seg" data-units="lb" aria-pressed="false">lb</button>
+      </div>
+    </div>
+    <div class="hr-tune-group">
+      <span class="hr-tune-label">Theme</span>
+      <div class="hr-seg-group" role="group" aria-label="Theme">
+        <button type="button" class="hr-seg" data-theme-set="light" aria-pressed="true">Light</button>
+        <button type="button" class="hr-seg" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="hr-dialog" id="share-dialog" aria-labelledby="share-title">
+  <div class="hr-dialog-head">
+    <h2 class="hr-dialog-title" id="share-title">Share</h2>
+    <button type="button" class="hr-icon-btn" data-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="hr-post-preview"><img id="share-img" alt="Your poster"></div>
+  <p class="hr-status" id="share-status" role="status" hidden></p>
+  <div class="hr-form">
+    <button type="button" class="hr-btn hr-btn--primary hr-btn--full" id="share-app-btn" hidden>Send to an app</button>
+    <div class="hr-share-sub-actions">
+      <button type="button" class="hr-btn" id="share-download-btn">Save</button>
+      <button type="button" class="hr-btn" id="share-copy-btn">Copy</button>
+    </div>
+    <button type="button" class="hr-btn hr-btn--full" id="share-post-hevy">Post to Hevy</button>
+  </div>
+</dialog>
+
+<dialog class="hr-dialog" id="account-dialog" aria-labelledby="account-title">
+  <div class="hr-dialog-head">
+    <h2 class="hr-dialog-title" id="account-title">Hevy account</h2>
+    <button type="button" class="hr-icon-btn" data-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="account-connected-block" hidden>
+    <div class="hr-account-summary"><span id="account-handle"></span><span id="account-count"></span></div>
+    <div class="hr-form">
+      <button type="button" class="hr-btn hr-btn--full" id="refresh-workouts-btn">Refresh workouts</button>
+      <button type="button" class="hr-btn hr-btn--danger hr-btn--full" id="disconnect-btn">Sign out</button>
+    </div>
+  </div>
+  <div class="hr-form" id="account-connect-block">
+    <p class="hr-connect-sub">Your workouts go on the posters. Posters go on your workouts.</p>
+    <button type="button" class="hr-btn hr-btn--primary hr-btn--full" id="modal-oauth-btn">Continue with Hevy</button>
+    <p class="hr-status" id="modal-oauth-note" role="status" hidden></p>
+  </div>
+  <a class="hr-legal" href="/privacy.html">Privacy</a>
+</dialog>
+
+<div class="hr-toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

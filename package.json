@@ -1,0 +1,23 @@
+{
+  "name": "pr-department",
+  "version": "1.0.0",
+  "description": "Your Hevy workout and gym photo, on sixty different posters.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "hevy",
+    "hevy-labs",
+    "hevy-api",
+    "workout-poster-maker",
+    "fitness",
+    "workout-poster"
+  ],
+  "author": "Riah Studio"
+}
